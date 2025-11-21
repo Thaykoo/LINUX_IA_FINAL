@@ -102,6 +102,8 @@ services:
       - password=collabora_secure_password
       - extra_params=--o:ssl.enable=false --o:ssl.termination=true
       - dictionaries=fr_FR en_GB en_US
+    ports:
+      - "9980:9980"  # Exposer le port pour l'accès navigateur
     networks:
       - nextcloud-network
     cap_add:

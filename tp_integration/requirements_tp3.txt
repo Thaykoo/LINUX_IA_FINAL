@@ -1,0 +1,6 @@
+sentence-transformers
+chromadb[duckdb] 
+python-docx
+PyPDF2
+requests
+rich

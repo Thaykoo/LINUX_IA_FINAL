@@ -1,0 +1,31 @@
+# Dépendances pour l'intégration Nextcloud + RAG + LLM
+# Ce fichier contient toutes les bibliothèques nécessaires
+
+# Connecteur Nextcloud
+requests==2.31.0
+urllib3==2.0.7
+
+# RAG et base vectorielle  
+chromadb==0.4.18
+sentence-transformers==2.2.2
+
+# LLM et OpenAI
+openai==1.3.7
+litellm==1.17.2
+
+# Traitement de texte
+pypdf2==3.0.1
+python-docx==0.8.11
+markdown==3.5.1
+
+# Utilitaires
+python-dotenv==1.0.0
+pathlib2==2.3.7
+
+# Interface et logging
+rich==13.7.0
+tqdm==4.66.1
+
+# Serveur web pour interface (optionnel)
+flask==3.0.0
+gunicorn==21.2.0
