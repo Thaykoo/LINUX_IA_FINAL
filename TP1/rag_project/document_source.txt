@@ -1,0 +1,61 @@
+# Documentation : Plateforme LLM Professionnelle
+
+## Introduction
+La plateforme LLM professionnelle est une architecture complète basée sur Docker, conçue pour déployer et gérer plusieurs modèles de langage localement. Elle combine Ollama, LiteLLM, OpenWebUI, Redis et ChromaDB pour une solution d'IA d'entreprise.
+
+## Architecture Générale
+L'architecture repose sur plusieurs composants interconnectés :
+
+### Ollama (Serveur LLM)
+Ollama est un serveur de modèles de langage léger et rapide. Il héberge les modèles Mistral 7B et Llama 3 sur le port 11434. Ollama permet de télécharger, exécuter et gérer des modèles LLM directement sur une machine locale sans dépendre de services cloud.
+
+### LiteLLM (Proxy & Routeur)
+LiteLLM agit comme un proxy OpenAI-compatible qui expose une API REST sur le port 4000. Il implémente un routeur intelligent avec une stratégie `least_busy`, ce qui signifie que chaque requête est envoyée au modèle le moins occupé. LiteLLM gère également le cache Redis pour optimiser les performances.
+
+### OpenWebUI (Interface Utilisateur)
+OpenWebUI fournit une interface web moderne sur le port 3000 pour interagir avec les modèles. Les utilisateurs peuvent sélectionner différents modèles, poser des questions et recevoir des réponses en temps réel.
+
+### Redis (Cache & Persistance)
+Redis est une base de données en mémoire ultra-rapide qui sert de cache pour LiteLLM. Les réponses aux requêtes sont stockées dans Redis pour réduire la charge sur Ollama et diminuer les temps de réponse.
+
+### ChromaDB (Stockage Vectoriel)
+ChromaDB est une base de données vectorielle conçue pour stocker les embeddings des documents. Elle permet la recherche sémantique et l'indexation des documents pour une récupération rapide lors du RAG (Retrieval-Augmented Generation).
+
+### Prometheus & Grafana (Monitoring)
+Prometheus collecte les métriques des services, tandis que Grafana fournit des dashboards visuels pour surveiller les performances, la charge, et les taux de hit du cache.
+
+## Niveau 1 - Fondations
+Le niveau 1 valide le déploiement basique de la plateforme avec :
+- Un serveur Ollama contenant 2 modèles (Mistral et Llama3)
+- Une interface OpenWebUI fonctionnelle
+- Une API LiteLLM compatible OpenAI
+
+À ce niveau, les utilisateurs peuvent déployer la plateforme et l'utiliser de manière basique.
+
+## Niveau 2 - Industrialisation
+Le niveau 2 ajoute les capacités professionnelles :
+- Routing intelligent avec stratégie least_busy
+- Load-balancing automatique entre les modèles
+- Cache Redis pour optimiser les performances
+- Monitoring complet avec Prometheus et Grafana
+- Métriques en temps réel et dashboards
+
+## Niveau 3 - RAG (Retrieval-Augmented Generation)
+Le niveau 3 ajoute les capacités avancées de recherche et génération augmentée :
+- ChromaDB pour le stockage des embeddings
+- Scripts Python pour le chunking et l'embedding des documents
+- Pipeline RAG complet pour la génération augmentée
+- Intégration avec OpenWebUI pour l'interface RAG
+
+## Sécurité
+La plateforme n'est pas authentifiée par défaut, donc elle doit être utilisée dans un environnement réseau sécurisé ou avec un reverse proxy authentifié en front.
+
+## Performance
+Grâce au cache Redis et au routeur intelligent, la plateforme peut gérer des centaines de requêtes par minute tout en distribuant automatiquement la charge sur les modèles disponibles.
+
+## Cas d'Usage
+- Prototypage rapide d'applications IA
+- Développement d'agents conversationnels
+- Analyse de documents avec RAG
+- Fine-tuning et entraînement de modèles
+- Recherche et développement en ML/AI

@@ -1,0 +1,147 @@
+services:
+  
+  # 1. Ollama (LLM Server) - CORRECTION CRITIQUE
+  ollama:
+    image: ollama/ollama
+    restart: always
+    environment: # NOUVELLE SECTION: Force Ollama à écouter sur toutes les interfaces
+      - OLLAMA_HOST=0.0.0.0:11434
+    ports:
+      - "11435:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    extra_hosts: # Fix réseau général
+      - "host.docker.internal:host-gateway" 
+
+  # 2. Redis Cache
+  redis:
+    image: redis:latest
+    restart: always
+    ports:
+      - "6379:6379"
+
+  # 2.5. ChromaDB (Vector Storage)
+  chromadb:
+    image: chromadb/chroma:latest
+    restart: always
+    ports:
+      - "8000:8000"
+    volumes:
+      - chromadb_data:/app/chroma/data
+    extra_hosts: # Fix réseau général
+      - "host.docker.internal:host-gateway"
+
+  # 3. LiteLLM (API OpenAI-compatible)
+  litellm:
+    image: litellm/litellm
+    restart: always
+    command: ["--config", "/app/config.yaml", "--port", "4000", "--host", "0.0.0.0"]
+    environment:
+      - CONFIG_FILE=/app/config.yaml
+      - LITELLM_REDIS_HOST=redis
+      - LITELLM_REDIS_PORT=6379
+      - LITELLM_REDIS_DB=0
+    ports:
+      - "4000:4000"
+    volumes:
+      - ./litellm_config/config.yaml:/app/config.yaml
+    depends_on:
+      - ollama
+      - redis
+      - chromadb
+    extra_hosts: # Fix réseau général
+      - "host.docker.internal:host-gateway" 
+
+  # 4. OpenWebUI (Interface utilisateur)
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    restart: always
+    environment:
+      # Configuration pour utiliser LiteLLM comme source de modèles
+      - OLLAMA_BASE_URL=http://litellm:4000
+      - OPEN_WEBUI_BASE_URL=http://0.0.0.0:8080
+      - OPENAI_API_KEY=sk-mon-api-key-secrete
+      - OPENAI_API_BASE_URL=http://litellm:4000/v1
+      
+      # Désactiver la connexion directe à Ollama
+      - SCOPED_MODEL_FILTER_ENABLED=false
+      
+    ports:
+      - "3000:8080"
+    volumes:
+      - open-webui_data:/app/backend/data
+    depends_on:
+      - litellm
+    extra_hosts: # Fix réseau général
+      - "host.docker.internal:host-gateway"
+
+  # 5. Prometheus (Métriques)
+  prometheus:
+    image: prom/prometheus:latest
+    restart: always
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+    depends_on:
+      - litellm
+
+  # 6. Redis Exporter (Métriques Redis)
+  redis-exporter:
+    image: oliver006/redis_exporter:latest
+    restart: always
+    ports:
+      - "9121:9121"
+    environment:
+      - REDIS_ADDR=redis:6379
+    depends_on:
+      - redis
+
+  # 7. Grafana (Dashboard)
+  grafana:
+    image: grafana/grafana:latest
+    restart: always
+    ports:
+      - "3001:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_INSTALL_PLUGINS=
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+
+  # 8. MCP Server (Agents + Tools)
+  mcp-server:
+    build:
+      context: ./mcp_server
+      dockerfile: Dockerfile
+    restart: always
+    environment:
+      - PYTHONUNBUFFERED=1
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - LITELLM_BASE_URL=http://litellm:4000
+    ports:
+      - "9001:9000"
+    volumes:
+      - ./rag_project:/app/data:ro
+    depends_on:
+      - ollama
+      - litellm
+      - chromadb
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+# Définition des volumes pour la persistance des données
+volumes:
+  ollama_data:
+  open-webui_data:
+  prometheus_data:
+  grafana_data:
+  chromadb_data:

@@ -1,0 +1,24 @@
+# Extension du docker-compose.yaml principal
+# À merger avec le docker-compose.yaml existant
+
+services:
+  mcp-server:
+    build:
+      context: ./mcp_server
+      dockerfile: Dockerfile
+    restart: always
+    environment:
+      - PYTHONUNBUFFERED=1
+      - CHROMA_COLLECTION_NAME=llm_tp_collection
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - LITELLM_BASE_URL=http://litellm:4000
+    ports:
+      - "9000:9000"
+    volumes:
+      - ./rag_project:/app/data:ro  # Montage du répertoire RAG
+    depends_on:
+      - ollama
+      - litellm
+      - chromadb
+    networks:
+      - default
