@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+venv_integration/
+.venv/
+env/
+ENV/
+
+# ChromaDB - Fichiers de base de données trop volumineux
+**/chroma_db/
+**/chroma_nextcloud_db/
+**/chroma_priority_db/
+**/test_chroma_db/
+*.sqlite3
+*.sqlite
+
+# Docker
+.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
